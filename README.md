@@ -112,12 +112,34 @@ the planned IndexNow setup.
 (`@netlify/plugin-nextjs`) and an explicit `www` → apex redirect. Connect
 the repo in Netlify and deploy — no environment variables are required.
 
+## Website photography
+
+Real photos are installed and rendered with Next.js Image:
+
+- **Homepage hero**: `public/images/home/john-white-charleston-battery.jpg`,
+  configured by `HERO_IMAGE_SRC` in `src/app/page.tsx`. `HeroPhoto` displays
+  it in the existing 4:3 slot with a left-aligned crop.
+- **Homepage author/trust portrait**:
+  `public/images/authors/john-white-charleston-realtor.jpg`, configured by
+  `photo` and `photoAlt` in `src/lib/authors.ts`. `AuthorTrust` displays it
+  in a circular crop at 112px on mobile and 128px on larger screens.
+
+Both source files are 3840×2160. Their original files remain unchanged;
+Next.js handles responsive image delivery. The components retain their
+placeholder fallbacks when no image source is set.
+
+The smaller `AuthorBox` on articles still displays initials, not
+`author.photo`. The About page currently displays the biography without a photo.
+
+Community related blog posts are selected by `parentArea` matching the
+community slug (for example, `nexton`) or by `category: "Cost of Living"`.
+Only published posts are included; no slug-keyword matching is used.
+
 ## Content still needed
 
 - Real fee figures and confirmed fee-type classifications in
   `src/lib/neighborhoods.ts` (currently `"unverified"` — see the critical
   rule above)
-- Real logo/imagery in `public/` (currently text-only branding)
 - Phase 2 content: remaining pillar pages (new construction, PCS/military
   relocation, buying in SC), more communities, and the Charleston True
   Cost / Carrying Cost calculator (the first interactive tool — the
