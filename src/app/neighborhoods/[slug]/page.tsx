@@ -69,15 +69,14 @@ export default async function NeighborhoodPage(props: PageProps<"/neighborhoods/
       <p className="mt-4 max-w-2xl text-lg text-foreground/70">{neighborhood.summary}</p>
 
       {!range.hasFigures && (
-        <Callout type="unverified" title="No verified fee figures yet" >
-          We don&rsquo;t have confirmed dollar amounts for {neighborhood.name} yet. The table below
-          shows what fee mechanisms apply and what still needs verification — not estimated numbers
-          presented as fact.
+        <Callout type="unverified" title="Check the costs for your address">
+          Use this table to check which charges apply to the home you&rsquo;re considering in {neighborhood.name}.
+          We haven&rsquo;t verified amounts for individual properties.
         </Callout>
       )}
 
-      <div className="mt-6 overflow-hidden rounded-xl border border-border">
-        <table className="w-full text-left text-sm">
+      <div className="mt-6 overflow-x-auto rounded-xl border border-border">
+        <table className="w-full min-w-xl text-left text-sm">
           <thead className="bg-brand-black text-white">
             <tr>
               <th className="px-4 py-3 font-semibold">Fee</th>
@@ -97,7 +96,7 @@ export default async function NeighborhoodPage(props: PageProps<"/neighborhoods/
                     <span className="mt-1 block text-xs text-foreground/60">
                       Source: {/^https?:\/\//i.test(item.source) ? (
                         <a href={item.source} target="_blank" rel="noopener noreferrer" className="break-words underline hover:text-brand-gold-dark">
-                          {item.source}
+                          {item.sourceLabel ?? item.source}
                         </a>
                       ) : item.source}
                     </span>
@@ -135,11 +134,9 @@ export default async function NeighborhoodPage(props: PageProps<"/neighborhoods/
         </table>
       </div>
       <p className="mt-3 text-xs text-foreground/50">
-        Fee mechanisms in South Carolina master-planned communities vary — HOA, POA, regime fee,
-        improvement district, special assessment, and special purpose/tax district are legally
-        distinct and a single community can carry more than one. (A Community Development District,
-        or CDD, is a Florida-specific structure that South Carolina doesn&rsquo;t use.) Confirm current
-        figures for a specific address before making an offer.
+        Before you make an offer, compare the itemized tax bill with the tax estimate in your budget.
+        If the total already includes a district assessment, don&rsquo;t add it again. Keep HOA or POA
+        dues and any separate regime fee on their own lines.
       </p>
 
       <FAQSection faqs={neighborhood.faqs} />

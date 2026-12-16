@@ -15,10 +15,8 @@
 // provenance) — never inferred by pattern-matching against other
 // communities.
 //
-// All dollar figures below are placeholders pending a current CDD/HOA
-// budget, assessment roll, or other primary source — `status: "unverified"`
-// on every item reflects that, independent of whether the fee-type
-// classification itself is known.
+// Status refers to the amount for a property. A source can establish
+// the type of charge without confirming the amount due for a given home.
 
 export interface NeighborhoodFaq {
   question: string;
@@ -48,6 +46,7 @@ export interface CommunityFeeItem {
   annualHigh?: number;
   status: VerificationStatus;
   source?: string;
+  sourceLabel?: string;
   lastVerified?: string;
   note?: string;
 }
@@ -69,12 +68,35 @@ export interface Neighborhood {
   faqs: NeighborhoodFaq[];
 }
 
+const associationDuesCheck: CommunityFeeItem = {
+  feeType: "Unverified",
+  label: "HOA or POA dues",
+  status: "unverified",
+  note: "Ask for the covenants and current dues schedule for this address. Check which associations you have to join.",
+  source: "https://consumer.sc.gov/sites/consumer/files/Documents/HOA/HOA%20Before%20You%20Buy.pdf",
+  sourceLabel: "South Carolina's HOA buyer checklist (PDF)",
+};
+
+const regimeFeeCheck: CommunityFeeItem = {
+  feeType: "Unverified",
+  label: "Regime fee, if any",
+  status: "unverified",
+  note: "Ask the property manager whether this home has a separate regime fee, what it covers and how often it's billed.",
+};
+
+const districtCheck: CommunityFeeItem = {
+  feeType: "Unverified",
+  label: "District assessment, if any",
+  status: "unverified",
+  note: "Look up the parcel's itemized property tax bill. Ask the local tax office whether any government improvement district assessment applies.",
+};
+
 export const neighborhoods: Neighborhood[] = [
   {
     slug: "nexton",
     name: "Nexton",
     summary:
-      "One of the largest master-planned communities in the Charleston area, with a Summerville, SC mailing address in Berkeley County. Infrastructure and amenities are funded through the Nexton Improvement District, a special-assessment mechanism distinct from a Community Development District (CDD) — the assessment shows up as a line item on the tax bill, and a Property Owners Association (POA) with neighborhood-specific regime fees applies on top of it.",
+      "Nexton has a Summerville mailing address in Berkeley County. Check the POA dues and any property-specific regime fee separately from the Nexton Improvement District assessment on the tax bill.",
     geoFacts: {
       editorialArea: "Summerville Area",
       mailingCity: "Summerville, SC",
@@ -83,36 +105,39 @@ export const neighborhoods: Neighborhood[] = [
     },
     feeItems: [
       {
+        feeType: "POA",
+        label: "Association dues",
+        status: "unverified",
+        note: "Ask the property owners association for the current dues schedule for your section of Nexton.",
+        source: "https://www.nexton.com/media/lwhoivdx/poa-hoa-one_sheeter_03232026.pdf",
+        sourceLabel: "Nexton POA dues and regime fees (PDF)",
+      },
+      {
+        feeType: "Regime Fee",
+        label: "Regime fee, if applicable",
+        status: "unverified",
+        note: "Some homes, including certain Midtown townhomes, have a separate fee for services such as exterior maintenance. Check the documents for the specific home.",
+      },
+      {
         feeType: "Improvement District",
         entityName: "Nexton Improvement District",
-        label: "Improvement District assessment",
+        label: "District assessment",
         status: "unverified",
-        note: "Entity/classification confirmed by the site owner; the dollar figure has not been verified against a current assessment roll and is not shown until it is.",
-      },
-      {
-        feeType: "POA",
-        entityName: "Nexton Property Owners Association",
-        label: "POA dues / regime fee",
-        subsection: "Varies by neighborhood section",
-        status: "unverified",
-        note: "Nexton uses a Property Owners Association structure with neighborhood-specific POA/regime fee information published per section — entity/classification confirmed by the site owner; dollar figures not yet verified against a current budget.",
-      },
-      {
-        feeType: "Unverified",
-        label: "Special assessments (varies by phase/village)",
-        status: "unverified",
+        note: "Berkeley County collects these assessments with property taxes on parcels in the district. Look for the line items on the home's tax bill.",
+        source: "https://berkeleycountysc.gov/nid/",
+        sourceLabel: "Berkeley County district records",
       },
     ],
     faqs: [
       {
-        question: "Does Nexton have a CDD?",
+        question: "Does every home in Nexton have a regime fee?",
         answer:
-          "No — a Community Development District (CDD) is a Florida-specific legal structure that South Carolina doesn't use. Nexton's infrastructure assessment instead runs through the Nexton Improvement District, an SC mechanism that serves a similar purpose (financing infrastructure) but is a legally distinct structure. It applies on top of separate Property Owners Association (POA) dues — Nexton uses a POA structure, not an HOA. Confirm the current assessment amount for a specific address before making an offer.",
+          "No. Regime fees are property-specific. Ask for a written breakdown of the POA dues and any separate regime fee for the home you're considering.",
       },
       {
-        question: "What will I actually pay in fees at Nexton?",
+        question: "Should I add the Nexton Improvement District assessment to my tax estimate?",
         answer:
-          "Expect at least two separate line items: the Nexton Improvement District assessment and POA dues (which vary by neighborhood section), and possibly a phase-specific special assessment on top. We don't have current verified figures for any of these yet — ask for the current assessment roll and the specific section's POA/regime budget for the address before writing an offer.",
+          "Check what the estimate includes. Berkeley County bills the assessment with property taxes. If you're using the full bill and the assessment is already in that total, don't add it again. Budget separately for POA dues and any regime fee.",
       },
     ],
   },
@@ -120,25 +145,18 @@ export const neighborhoods: Neighborhood[] = [
     slug: "cane-bay-plantation",
     name: "Cane Bay Plantation",
     summary:
-      "A large master-planned community northwest of Nexton, built around a network of lakes and trails. Different sections of Cane Bay may carry different HOA, POA, or assessment structures — we don't yet have verified, section-by-section fee data, so no fee classification is asserted below at the master-community level.",
+      "Cane Bay Plantation is a master-planned community northwest of Nexton, built around lakes and trails. Check HOA or POA dues by section and any regime fee by home. Review the parcel's tax bill separately for any district assessment.",
     geoFacts: {
       editorialArea: "Summerville Area",
       mailingCity: "Summerville, SC",
       jurisdictionVerified: false,
     },
-    feeItems: [
-      {
-        feeType: "Unverified",
-        label: "Community association / district fees",
-        status: "unverified",
-        note: "Cane Bay Plantation includes multiple sections that may have different fee structures (HOA, POA, or another special district — not a CDD, which South Carolina doesn't use). No single classification is asserted here — verify the specific structure for the section a given address is in.",
-      },
-    ],
+    feeItems: [associationDuesCheck, regimeFeeCheck, districtCheck],
     faqs: [
       {
-        question: "Does Cane Bay Plantation have a CDD?",
+        question: "Can I use the fees from another Cane Bay listing for my budget?",
         answer:
-          "No — a Community Development District (CDD) is a Florida-specific legal structure that South Carolina doesn't use, so Cane Bay wouldn't have one. Cane Bay is a large community with multiple sections, and different sections may use different SC fee mechanisms (HOA, POA, or a special district) — verify the specific structure and current fee amount for the section a given address is in.",
+          "Use the documents for the home you're considering. Ask the manager to confirm any master and neighborhood association dues and whether a separate regime fee applies. Then check the parcel's tax bill and ask the tax office about any improvement district assessment.",
       },
     ],
   },
@@ -146,25 +164,30 @@ export const neighborhoods: Neighborhood[] = [
     slug: "carnes-crossroads",
     name: "Carnes Crossroads",
     summary:
-      "A smaller, walkable master-planned community near Goose Creek with a town-center feel. We don't yet have a verified fee-type classification for this community's assessments.",
+      "Goose Creek publishes the Carnes Crossroads Improvement District assessment roll. Look up the parcel to see whether an assessment applies. Confirm association dues and any regime fee separately.",
     geoFacts: {
       editorialArea: "Summerville Area",
       mailingCity: "Summerville, SC",
       jurisdictionVerified: false,
     },
     feeItems: [
+      associationDuesCheck,
+      regimeFeeCheck,
       {
-        feeType: "Unverified",
-        label: "Community association / district fees",
+        feeType: "Municipal Improvement District",
+        entityName: "Carnes Crossroads Improvement District",
+        label: "District assessment",
         status: "unverified",
-        note: "Fee-type classification and current amounts not yet verified.",
+        note: "Match the parcel ID to the City of Goose Creek's assessment roll for the current year. Check the annual payment against the county tax bill.",
+        source: "https://www.goosecreeksc.gov/carnes-mid",
+        sourceLabel: "Goose Creek assessment reports",
       },
     ],
     faqs: [
       {
-        question: "What kind of fees does Carnes Crossroads have?",
+        question: "How can I tell if a Carnes Crossroads home has a district assessment?",
         answer:
-          "Not yet verified. Request the current HOA budget and any district assessment roll for the specific address before making an offer — we'll update this page once we have confirmed figures.",
+          "Look up the parcel ID in the Carnes Crossroads Improvement District assessment roll. Check the annual payment for that parcel and confirm the billing with Berkeley County. If you can't find the parcel, ask Goose Creek to verify it. Association dues and any regime fee are separate.",
       },
     ],
   },
@@ -172,25 +195,18 @@ export const neighborhoods: Neighborhood[] = [
     slug: "the-ponds",
     name: "The Ponds",
     summary:
-      "A master-planned community on the Summerville side, known for its farm and community garden amenities. We don't yet have a verified fee-type classification for this community's assessments.",
+      "The Ponds is a Summerville-area community known for its farm and community garden. Ask which HOA or POA dues apply and whether there's a separate regime fee. Check with the tax office for any improvement district assessment on the parcel.",
     geoFacts: {
       editorialArea: "Summerville Area",
       mailingCity: "Summerville, SC",
       jurisdictionVerified: false,
     },
-    feeItems: [
-      {
-        feeType: "Unverified",
-        label: "Community association / district fees",
-        status: "unverified",
-        note: "Fee-type classification and current amounts not yet verified.",
-      },
-    ],
+    feeItems: [associationDuesCheck, regimeFeeCheck, districtCheck],
     faqs: [
       {
-        question: "What kind of fees does The Ponds have?",
+        question: "What should I ask the seller for at The Ponds?",
         answer:
-          "Not yet verified. Request the current HOA budget and any district assessment roll for the specific address before making an offer — we'll update this page once we have confirmed figures.",
+          "Ask for the current association documents, a dues statement and the latest itemized property tax bill. Confirm any separate regime fee with the manager. Use the parcel ID to ask the tax office whether a district assessment applies and whether it's already in the bill total.",
       },
     ],
   },
