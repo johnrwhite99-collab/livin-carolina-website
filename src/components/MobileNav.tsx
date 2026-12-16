@@ -11,6 +11,7 @@ const navLinks = [
   { href: "/charleston-area", label: "Charleston Area" },
   { href: "/blog", label: "Blog" },
   { href: "/videos", label: "Videos" },
+  { href: "/sellers", label: "For Sellers" },
 ];
 
 export function MobileNav() {
